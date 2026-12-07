@@ -1,6 +1,6 @@
 // Offline-Cache: App-Dateien sofort, Scanner-Bibliothek und Schriften beim ersten Abruf.
 // Open-Food-Facts-Anfragen gehen immer ins Netz.
-const CACHE = 'kuehltruhe-v8';
+const CACHE = 'kuehltruhe-v9';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 // Scanner-Bibliothek fuer Handys ohne eingebauten Barcode-Leser (iPhone, Firefox) gleich mitladen
 const ZXING = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';

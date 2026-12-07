@@ -254,13 +254,9 @@ function render(){
  if(tab==='mhd')return renderMhd(live.filter(hit));
  const c=CAT[tab];
  const rows=live.filter(i=>i.cat===tab&&hit(i)).sort((a,b)=>byMhd(a.packs.slice().sort(byMhd)[0],b.packs.slice().sort(byMhd)[0]));
- const gone=S.items.filter(i=>i.cat===tab&&!i.packs.length&&hit(i));
  const np=rows.reduce((a,i)=>a+i.packs.length,0),wt=rows.reduce((a,i)=>a+i.packs.reduce((x,p)=>x+(+p.w||0),0),0),due=rows.reduce((a,i)=>a+i.packs.filter(p=>p.mhd&&days(p.mhd)<=30).length,0);
  const head=rows.length?`<p class="tsum"><b>${rows.length}</b> Artikel · <b>${np}</b> ${np===1?'Packung':'Packungen'}${c.w&&wt?` · <b>${fmtW(wt,c.w)}</b>`:''}${due?` · <span class="warn">${due} bald fällig</span>`:''}</p>`:'';
- $('view').innerHTML=head+(tab==='sossen'?'<button class="pri" data-a="rest" style="width:100%;margin-bottom:12px">＋ Rest vom Kochen eintragen</button>':'')+(rows.length?`<div class="list">${rows.map(i=>card(i,c)).join('')}</div>`:emptyBox(c.n))
-  +(gone.length?`<details class="gone"><summary>Aufgebraucht (${gone.length}) – schnell wieder einlagern</summary><div class="list">${gone.map(i=>`
-   <div class="item" style="--c:${c.c}"><div class="row"><div class="name">${esc(i.name)}</div>
-   <button class="pm" data-a="plus" data-id="${i.id}" aria-label="Einlagern">+</button><button class="del" data-a="forget" data-id="${i.id}" aria-label="Artikel löschen">✕</button></div></div>`).join('')}</div></details>`:'');
+ $('view').innerHTML=head+(tab==='sossen'?'<button class="pri" data-a="rest" style="width:100%;margin-bottom:12px">＋ Rest vom Kochen eintragen</button>':'')+(rows.length?`<div class="list">${rows.map(i=>card(i,c)).join('')}</div>`:emptyBox(c.n));
 }
 function mhdGroups(ps){
  const g=[];ps.forEach(p=>{const l=g[g.length-1];if(l&&l.m===p.mhd)l.n++;else g.push({m:p.mhd,n:1})});
