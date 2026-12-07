@@ -38,42 +38,30 @@ Beim ersten Scan fragt das Handy nach der Kamera-Erlaubnis – zulassen.
 - Das iPhone fragt in der Home-Bildschirm-App gelegentlich erneut nach der Kamera-Erlaubnis –
   das ist eine Eigenheit von iOS.
 
-## Mehrere Handys synchronisieren (Firebase, kostenlos)
+## Mehrere Handys synchronisieren
 
-Der gemeinsame Bestand liegt in Google Firebase. Das richtest du **einmal** ein
-(ca. 10 Minuten, Google-Konto nötig). Der kostenlose Tarif „Spark“ reicht weit aus.
+Das Firebase-Projekt `kuehltruhe-ee079` ist eingerichtet und fest in die App eingebaut
+(Anonyme Anmeldung an, Firestore in europe-west3, Regeln wie unten).
 
-1. **Projekt anlegen:** console.firebase.google.com → „Projekt hinzufügen“ →
-   Name z. B. `kuehltruhe` → Google Analytics ausschalten → erstellen.
-2. **Anonyme Anmeldung einschalten:** Links „Build“ → „Authentication“ → „Jetzt starten“ →
-   Reiter „Anmeldemethode“ → „Anonym“ → aktivieren → Speichern.
-3. **Datenbank anlegen:** „Build“ → „Firestore Database“ → „Datenbank erstellen“ →
-   Standort `eur3 (Europa)` → „Im Produktionsmodus starten“.
-4. **Regeln setzen:** In Firestore den Reiter „Regeln“ öffnen, alles ersetzen durch
-   den folgenden Text und „Veröffentlichen“:
-
-   ```
-   rules_version = '2';
-   service cloud.firestore {
-     match /databases/{database}/documents {
-       match /haushalte/{code}/artikel/{id} {
-         allow read, write: if request.auth != null && code.size() >= 20;
-       }
-     }
-   }
-   ```
-
-   Damit kommt nur heran, wer den 24-stelligen Haushalts-Schlüssel kennt
-   (steckt im QR-Code bzw. Einladungslink).
-5. **Zugangsdaten holen:** Zahnrad oben links → „Projekteinstellungen“ → unten bei
-   „Meine Apps“ das Symbol `</>` (Web) → App-Name eingeben, Hosting **nicht** anhaken →
-   „App registrieren“. Den angezeigten Block `const firebaseConfig = { … };` kopieren.
-6. **Erstes Handy:** App öffnen → oben auf „Nur dieses Handy“ → „Erstes Handy: neuen
-   Haushalt anlegen“ → Block einfügen → „Haushalt anlegen“. Der bisherige Bestand wird
-   hochgeladen, danach erscheint ein QR-Code.
-7. **Weitere Handys:** App öffnen → „Nur dieses Handy“ → „QR-Code scannen“ → den QR-Code
+1. **Erstes Handy:** App öffnen → oben auf „Nur dieses Handy“ → „Erstes Handy: neuen
+   Haushalt anlegen“ → „Neuen Haushalt anlegen“. Der bisherige Bestand wird hochgeladen,
+   danach erscheint ein QR-Code.
+2. **Weitere Handys:** App öffnen → „Nur dieses Handy“ → „QR-Code scannen“ → den QR-Code
    vom ersten Handy abfotografieren. Alternativ den Einladungslink per Messenger
    schicken und im Feld einfügen.
+
+Firestore-Regeln (Konsole → Firestore → Regeln):
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /haushalte/{code}/artikel/{id} {
+      allow read, write: if request.auth != null && code.size() >= 20;
+    }
+  }
+}
+```
 
 Danach zeigt oben ein grüner Punkt „Synchron“. Änderungen erscheinen auf allen Handys
 nach wenigen Sekunden. Ohne Netz zeigt die App „Offline – wird nachgeholt“ und schickt
