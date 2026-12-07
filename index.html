@@ -414,6 +414,8 @@ function backupDialog(){
 }
 
 /* ---------- Synchronisierung über Firebase Firestore ---------- */
+// Zugangsdaten des Firebase-Projekts kuehltruhe-ee079 (oeffentlich gedacht; Schutz ueber Regeln + Haushalts-Schluessel)
+const FIREBASE_CFG={apiKey:"AIzaSyBJZVxSxiVu2eGtXHLFi90qE5Kq4teAgFY",authDomain:"kuehltruhe-ee079.firebaseapp.com",projectId:"kuehltruhe-ee079",storageBucket:"kuehltruhe-ee079.firebasestorage.app",messagingSenderId:"318383221435",appId:"1:318383221435:web:b9931df43106b817ac979e"};
 const SKEY='kuehltruhe.sync',MKEY='kuehltruhe.mirror',FB='https://www.gstatic.com/firebasejs/10.14.1/';
 let SY=null,mirror={},col=null,unsub=null,syncSt='lokal',lastErr='';
 try{SY=JSON.parse(localStorage.getItem(SKEY));mirror=JSON.parse(localStorage.getItem(MKEY))||{}}catch(e){}
@@ -509,17 +511,14 @@ function syncDialog(){
   <div><label for="invTxt">… oder Einladungslink einfügen</label><input id="invTxt" placeholder="https://…#join=…"></div>
   <button id="invOk">Verbinden</button>
   <details><summary class="hint" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Erstes Handy: neuen Haushalt anlegen</summary>
-   <div class="f"><p class="hint">Einmalig ein kostenloses Firebase-Projekt einrichten (siehe Anleitung) und hier die Zugangsdaten „firebaseConfig“ einfügen. Der jetzige Bestand dieses Handys wird hochgeladen.</p>
-   <textarea id="cfgTxt" rows="7" placeholder='apiKey: "…",&#10;authDomain: "…",&#10;projectId: "…",&#10;…'></textarea>
-   <button id="mkHh">Haushalt anlegen</button></div></details>
+   <div class="f"><p class="hint">Nur auf dem allerersten Handy nötig. Der jetzige Bestand dieses Handys wird hochgeladen, danach erscheint der QR-Code für die anderen Handys.</p>
+   <button id="mkHh">Neuen Haushalt anlegen</button></div></details>
  </div><div class="acts"><button id="cx">Schließen</button></div>`);
  $('cx').onclick=close;
  $('scanQr').onclick=()=>{close();openCam('qr')};
  $('invOk').onclick=()=>joinFromText($('invTxt').value);
  $('mkHh').onclick=()=>{
-  const cfg=parseCfg($('cfgTxt').value);
-  if(!cfg){toast('Zugangsdaten nicht erkannt – den ganzen firebaseConfig-Block einfügen');return}
-  SY={cfg,h:newCode()};mirror={};
+  SY={cfg:FIREBASE_CFG,h:newCode()};mirror={};
   try{localStorage.setItem(SKEY,JSON.stringify(SY))}catch(e){}
   storeLocal();close();startSync().then(()=>syncDialog());
  };
