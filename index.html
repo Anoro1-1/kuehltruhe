@@ -139,17 +139,19 @@ textarea{font:14px/1.4 ui-monospace,Consolas,monospace;width:100%;border:1px sol
 const CATS=[
  {k:'fisch',n:'Fisch',c:'#2a8fc4',w:'g'},{k:'gefluegel',n:'Geflügel',c:'#d9a521',w:'g'},{k:'schwein',n:'Schwein',c:'#e07a8a',w:'g'},
  {k:'rind',n:'Rind',c:'#a3352a',w:'g'},{k:'pizza',n:'Pizza',c:'#e2562b'},{k:'gemuese',n:'Gemüse',c:'#3e9b4f'},
- {k:'torten',n:'Torten',c:'#a46bc4'},{k:'sossen',n:'Soßen',c:'#b8742d',w:'ml'}];
+ {k:'torten',n:'Torten',c:'#a46bc4'},{k:'sossen',n:'Soßen',c:'#b8742d',w:'ml'},
+ {k:'pommes',n:'Pommes',c:'#c9a000'},{k:'sonstiges',n:'Sonstiges',c:'#7a8794'}].sort((a,b)=>a.n.localeCompare(b.n,'de'));
 const CAT=Object.fromEntries(CATS.map(c=>[c.k,c]));
 // Erkennungswörter je Kategorie: [Kategorie, Wörter im Namen, Open-Food-Facts-Kategorien]
 const RULES=[
  ['pizza',/pizza|flammkuchen|calzone/i,/pizza/],
+ ['pommes',/pommes|fritten|fries|kroketten|r(ö|oe)sti|wedges|kartoffelpuffer|reibekuchen|kartoffeltaschen|hash brown|backofen-?frites/i,/fries|french-fries|croquettes|hash-brown/],
  ['torten',/torte|kuchen|cake|strudel|tarte|eisbombe|windbeutel|sahneschnitte|muffin|tiramisu|schwarzw(ä|ae)lder/i,/cakes|pies-and-tarts|pastries|frozen-desserts/],
  ['fisch',/fisch|lachs|kabeljau|seelachs|forelle|thunfisch|garnele|scampi|shrimp|dorsch|hering|makrele|zander|pangasius|tintenfisch|calamar|muschel|alaska|meeresfr|schlemmerfilet|rotbarsch|scholle|seehecht|tilapia|krabben|hummer|lengfisch|viktoriabarsch/i,/fish|seafood|crustacean|shellfish/],
  ['gefluegel',/h(ä|ae)hnchen|huhn|h(ü|ue)hner|chicken|pute|truthahn|ente\b|entenbrust|gans|geflügel|nugget|wings|poulet|hendl|broiler/i,/poultr|chicken|turkey|duck|goose/],
  ['rind',/rind|beef|steak|burger|kalb|gulasch|roastbeef|h(ü|ue)fte|roulade|tafelspitz|entrec(o|ô)te|ochsen|wagyu|bison/i,/beef|veal/],
  ['schwein',/schwein|kotelett|schnitzel|nacken|speck|bacon|schinken|bratwurst|wurst|kass(e)?ler|haxe|leberk(ä|ae)se|spareribs|rippchen|mett|gyros|cevapcici|hackfleisch gemischt|gemischtes hack|krustenbraten/i,/pork|sausage|ham\b|hams/],
- ['gemuese',/gem(ü|ue)se|erbse|bohne|spinat|brokkoli|broccoli|m(ö|oe)hre|karotte|blumenkohl|rosenkohl|mais|paprika|kr(ä|ae)uter|pommes|kroketten|r(ö|oe)sti|kartoffel|beere|frucht|fr(ü|ue)chte|obst|zwiebel|gr(ü|ue)nkohl|rotkohl|kohl|champignon|pilz|zucchini|aubergine|edamame|kaiserschoten|wok/i,/vegetable|legume|potato|fruit|berries|mushroom|herbs|fries/],
+ ['gemuese',/gem(ü|ue)se|erbse|bohne|spinat|brokkoli|broccoli|m(ö|oe)hre|karotte|blumenkohl|rosenkohl|mais|paprika|kr(ä|ae)uter|kartoffel|beere|frucht|fr(ü|ue)chte|obst|zwiebel|gr(ü|ue)nkohl|rotkohl|kohl|champignon|pilz|zucchini|aubergine|edamame|kaiserschoten|wok/i,/vegetable|legume|potato|fruit|berries|mushroom|herbs/],
  ['sossen',/so(ß|ss)e|sauce|fond|pesto|bratensaft|\bjus\b|bolognese|hollandaise|bechamel|ragout|ragù|suppe|br(ü|ue)he|eintopf|chili con carne|curry/i,/sauces|gravies|soups|broths/]];
 const SAUCE_END=/(so(ß|ss)e|sauce|fond|pesto|jus|bolognese|hollandaise|suppe|br(ü|ue)he|eintopf)$/i;
 const LKEY='kuehltruhe.lernen';
@@ -205,13 +207,13 @@ function guess(name,tags,brand){
  // 2. von dir korrigierte Wörter
  for(const w of words(name))if(LEARN[w]&&CAT[LEARN[w]])return {k:LEARN[w],why:`von dir gelernt („${w}“)`};
  // 3. Wörter im Namen: Pizza/Torte zuerst, dann der Hauptteil vor „in/mit/auf“
- for(const k of ['pizza','torten']){const m=name.match(RULES.find(r=>r[0]===k)[1]);if(m)return {k,why:`„${m[0]}“ im Namen`}}
+ for(const k of ['pizza','pommes','torten']){const m=name.match(RULES.find(r=>r[0]===k)[1]);if(m)return {k,why:`„${m[0]}“ im Namen`}}
  const head=name.split(/\s(?:in|mit|auf|an|nach|à|a la)\s/i)[0];
  const lastWord=(head.trim().split(/\s+/).pop()||'').replace(/[^a-zäöüß]/gi,'');
  if(SAUCE_END.test(lastWord))return {k:'sossen',why:`„${lastWord}“ im Namen`};
  for(const part of [head,name]){
   let best=null;
-  for(const [k,re] of RULES){if(k==='pizza'||k==='torten')continue;const m=re.exec(part);if(m&&(!best||m.index<best.i))best={k,i:m.index,w:m[0]}}
+  for(const [k,re] of RULES){if(k==='pizza'||k==='pommes'||k==='torten')continue;const m=re.exec(part);if(m&&(!best||m.index<best.i))best={k,i:m.index,w:m[0]}}
   if(best)return {k:best.k,why:`„${best.w}“ im Namen`};
  }
  // 4. Produktdaten von Open Food Facts
@@ -247,8 +249,8 @@ function render(){
  $('sumN').textContent=live.reduce((a,i)=>a+i.packs.length,0);
  const cnt=k=>live.filter(i=>i.cat===k).reduce((a,i)=>a+i.packs.length,0);
  const soon=live.flatMap(i=>i.packs).filter(p=>p.mhd&&days(p.mhd)<=30).length;
- $('tabs').innerHTML=CATS.map(c=>`<button role="tab" data-t="${c.k}" aria-selected="${tab===c.k}">${c.n}<small>${cnt(c.k)}</small></button>`).join('')
-  +`<button role="tab" data-t="mhd" aria-selected="${tab==='mhd'}">MHD<small>${soon?soon+' bald':''}</small></button>`;
+ $('tabs').innerHTML=[...CATS.map(c=>({k:c.k,n:c.n,s:cnt(c.k)})),{k:'mhd',n:'MHD',s:soon?soon+' bald':''}].sort((a,b)=>a.n.localeCompare(b.n,'de'))
+  .map(c=>`<button role="tab" data-t="${c.k}" aria-selected="${tab===c.k}">${c.n}<small>${c.s}</small></button>`).join('');
  const q=$('q').value.trim().toLowerCase();
  const hit=i=>!q||i.name.toLowerCase().includes(q);
  if(tab==='mhd')return renderMhd(live.filter(hit));
