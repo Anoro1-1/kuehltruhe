@@ -163,7 +163,7 @@ const KEY='kuehltruhe.v1';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.items)S={items:[]};
 let tab=(location.hash.slice(1)||'fisch'),mode='in',undo=null;
-if(tab!=='mhd'&&!CAT[tab])tab='fisch';
+if(!CAT[tab])tab='fisch';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -248,12 +248,10 @@ function render(){
  const live=S.items.filter(i=>i.packs.length);
  $('sumN').textContent=live.reduce((a,i)=>a+i.packs.length,0);
  const cnt=k=>live.filter(i=>i.cat===k).reduce((a,i)=>a+i.packs.length,0);
- const soon=live.flatMap(i=>i.packs).filter(p=>p.mhd&&days(p.mhd)<=30).length;
- $('tabs').innerHTML=[...CATS.map(c=>({k:c.k,n:c.n,s:cnt(c.k)})),{k:'mhd',n:'MHD',s:soon?soon+' bald':''}].sort((a,b)=>a.n.localeCompare(b.n,'de'))
+ $('tabs').innerHTML=[...CATS.map(c=>({k:c.k,n:c.n,s:cnt(c.k)}))].sort((a,b)=>a.n.localeCompare(b.n,'de'))
   .map(c=>`<button role="tab" data-t="${c.k}" aria-selected="${tab===c.k}">${c.n}<small>${c.s}</small></button>`).join('');
  const q=$('q').value.trim().toLowerCase();
  const hit=i=>!q||i.name.toLowerCase().includes(q);
- if(tab==='mhd')return renderMhd(live.filter(hit));
  const c=CAT[tab];
  const rows=live.filter(i=>i.cat===tab&&hit(i)).sort((a,b)=>byMhd(a.packs.slice().sort(byMhd)[0],b.packs.slice().sort(byMhd)[0]));
  const np=rows.reduce((a,i)=>a+i.packs.length,0),wt=rows.reduce((a,i)=>a+i.packs.reduce((x,p)=>x+(+p.w||0),0),0),due=rows.reduce((a,i)=>a+i.packs.filter(p=>p.mhd&&days(p.mhd)<=30).length,0);
@@ -281,14 +279,6 @@ function card(i,c){
     <button class="del" data-a="delpack" data-id="${i.id}" data-pk="${p.id}" aria-label="Packung entfernen">✕</button></div>`).join('')}
    <div class="edit"><button data-a="editItem" data-id="${i.id}">Name / Kategorie ändern</button>${i.code?`<span class="hint" style="align-self:center">EAN ${esc(i.code)}</span>`:''}</div></div>`:''}
  </div>`;
-}
-function renderMhd(items){
- const all=items.flatMap(i=>i.packs.map(p=>({i,p}))).sort((a,b)=>byMhd(a.p,b.p));
- if(!all.length){$('view').innerHTML=emptyBox('der Truhe');return}
- $('view').innerHTML=`<p class="hint" style="margin-bottom:10px">Alle Packungen nach Haltbarkeit – Rot abgelaufen, Orange in 30 Tagen fällig.</p><div class="list mhd">${all.map(({i,p})=>{const n=days(p.mhd);
-  return `<div class="item" style="--c:${CAT[i.cat]?.c||'#888'}"><div class="row"><div class="name">${esc(i.name)}<div class="meta"><span>${esc(CAT[i.cat]?.n||'')}</span>${p.w?`<span>${fmtW(p.w,CAT[i.cat]?.w)}</span>`:''}<span>${p.mhd?fmtD(p.mhd):'kein MHD'}</span></div></div>
-  <span class="when ${mhdCls(p.mhd)}">${n==null?'–':n<0?(-n)+' T drüber':n+' Tage'}</span>
-  <button class="pm minus" data-a="takepack" data-id="${i.id}" data-pk="${p.id}" aria-label="Diese Packung entnehmen">−</button></div></div>`}).join('')}</div>`;
 }
 const emptyBox=n=>`<div class="empty"><svg viewBox="0 0 120 80"><rect x="8" y="20" width="104" height="54" rx="8" fill="var(--ice2)"/><rect x="8" y="12" width="104" height="14" rx="6" fill="var(--ice)"/><path d="M40 44l6 6m0-6l-6 6M60 40v14m-7-7h14M80 44l6 6m0-6l-6 6" stroke="var(--ice)" stroke-width="3" stroke-linecap="round"/></svg>Noch nichts in ${esc(n)}.<br>Oben auf „Scannen“ tippen.</div>`;
 let openId=null;
@@ -558,7 +548,7 @@ $('view').addEventListener('change',e=>{const t=e.target;if(!t.dataset.pk)return
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('cam').classList.contains('open'))stopCam();else close()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('cam').classList.contains('open'))stopCam()});
 function checkJoin(){const m=location.hash.match(/join=([\w-]+)/);if(m){history.replaceState(null,'','#'+tab);joinFromText(m[1]);return true}}
-window.addEventListener('hashchange',()=>{if(checkJoin())return;const h=location.hash.slice(1);if(h==='mhd'||CAT[h]){tab=h;render()}});
+window.addEventListener('hashchange',()=>{if(checkJoin())return;const h=location.hash.slice(1);if(CAT[h]){tab=h;render()}});
 render();checkJoin();startSync();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
