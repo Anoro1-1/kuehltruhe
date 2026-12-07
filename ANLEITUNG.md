@@ -34,7 +34,7 @@ Beim ersten Scan fragt das Handy nach der Kamera-Erlaubnis – zulassen.
 - **Android:** Chrome, Samsung Internet, Firefox, Edge – ab etwa Android 8.
 - **iPhone/iPad:** Safari ab iOS 14.3 (auch als App vom Home-Bildschirm).
 - Hat das Handy einen eingebauten Barcode-Leser (Chrome auf Android), wird er genutzt;
-  sonst (iPhone, Firefox) eine mitgelieferte Scanner-Bibliothek. Beides liest EAN-8/13, UPC.
+  sonst (iPhone, Firefox) eine mitgelieferte Scanner-Bibliothek. Gelesen werden EAN-8/13, UPC, GS1-128, GS1 DataBar, ITF-14, Code 39/93, Codabar, QR-Code (auch GS1-Link), DataMatrix und PDF417.
 - Das iPhone fragt in der Home-Bildschirm-App gelegentlich erneut nach der Kamera-Erlaubnis –
   das ist eine Eigenheit von iOS.
 

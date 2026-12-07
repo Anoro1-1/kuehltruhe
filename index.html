@@ -364,7 +364,7 @@ async function openCam(what){
  try{
   if('BarcodeDetector' in window){
    const fm=await BarcodeDetector.getSupportedFormats();
-   const want=(scanFor==='qr'?['qr_code']:['ean_13','ean_8','upc_a','upc_e','code_128']).filter(f=>fm.includes(f));
+   const want=(scanFor==='qr'?['qr_code']:['ean_13','ean_8','upc_a','upc_e','code_128','qr_code','data_matrix','pdf417','databar','databar_expanded','itf','code_39','code_93','codabar']).filter(f=>fm.includes(f));
    if(want.length){
     det=new BarcodeDetector({formats:want});
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
@@ -373,17 +373,23 @@ async function openCam(what){
    }
   }
   await loadZx();
-  const B=ZXing.BarcodeFormat,hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,scanFor==='qr'?[B.QR_CODE]:[B.EAN_13,B.EAN_8,B.UPC_A,B.UPC_E,B.CODE_128]);
+  const B=ZXing.BarcodeFormat,hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,scanFor==='qr'?[B.QR_CODE]:[B.EAN_13,B.EAN_8,B.UPC_A,B.UPC_E,B.CODE_128,B.QR_CODE,B.DATA_MATRIX,B.PDF_417,B.RSS_14,B.RSS_EXPANDED,B.ITF,B.CODE_39,B.CODE_93,B.CODABAR]);
   zx=new ZXing.BrowserMultiFormatReader(hints,150);
   await zx.decodeFromConstraints({video:{facingMode:{ideal:'environment'}}},$('vid'),r=>{if(r)found(r.getText())});
  }catch(e){$('camMsg').textContent=e.name==='NotAllowedError'?'Kamerazugriff verweigert – EAN eintippen':'Kamera nicht verfügbar – EAN eintippen'}
 }
 function loadZx(){return window.ZXing?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';s.onload=ok;s.onerror=no;document.head.append(s)})}
 function stopCam(){clearTimeout(loopT);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(zx){try{zx.reset()}catch(e){}zx=null}$('vid').srcObject=null;$('cam').classList.remove('open')}
+/* GS1-Codes (QR-Link, DataMatrix, PDF417, DataBar) -> EAN */
+function toEan(c){
+ c=c.replace(/^\][A-Za-z]\d/,'');
+ let m=c.match(/[\/?&]01[\/=](\d{14})/)||c.replace(/[\x1d()\s]/g,'').match(/^01(\d{14})/)||c.match(/^(\d{14})$/);
+ if(m){c=m[1];if(c[0]==='0')c=c.slice(1)}
+ return validEan(c)?c:''}
 async function found(code){
  code=String(code).trim();
  if(scanFor==='qr'){if(busy||!/join=|^[\w-]{40,}$/.test(code))return;busy=true;stopCam();joinFromText(code);return}
- if(busy||!validEan(code))return;busy=true;
+ if(busy)return;code=toEan(code);if(!code)return;busy=true;
  try{navigator.vibrate?.(60)}catch(e){}
  stopCam();handleCode(code);
 }
