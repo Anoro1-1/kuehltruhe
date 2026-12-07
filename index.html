@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Kühltruhe">
-<title>Kühltruhe</title>
+<meta name="apple-mobile-web-app-title" content="Kettis-Kühltruhe">
+<title>Kettis-Kühltruhe</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -34,7 +34,7 @@ input,select{min-height:44px;font-size:16px;border:1px solid var(--line);border-
 header{background:var(--ice);color:#fff;padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px) 18px;
  background-image:radial-gradient(circle at 90% -20%,#ffffff33 0 30%,transparent 31%),linear-gradient(160deg,#0b5fa5,#073f70)}
 .top{display:flex;align-items:end;justify-content:space-between;gap:12px;max-width:900px;margin:auto}
-header h1{font-size:40px;letter-spacing:.5px}
+header h1{font-size:clamp(28px,9vw,40px);letter-spacing:.5px;white-space:nowrap}
 header .sum{text-align:right;font-size:14px;opacity:.9}header .sum b{font-family:"Barlow Condensed";font-size:30px;display:block;line-height:1}
 .scanbar{max-width:900px;margin:14px auto 0;display:grid;grid-template-columns:1fr auto;gap:10px}
 .mode{display:grid;grid-template-columns:1fr 1fr;background:#ffffff22;border-radius:14px;padding:4px;grid-column:1/-1}
@@ -97,19 +97,19 @@ details.gone{margin-top:18px;color:var(--mute)}details.gone summary{cursor:point
 .cambot input{background:#222;border-color:#444;color:#fff}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);
  border-radius:14px;padding:10px 10px 10px 16px;display:none;align-items:center;gap:12px;width:max-content;max-width:92vw;box-shadow:0 8px 30px #0005}
-.sync{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:34px;padding:0 12px;border-radius:17px;background:#ffffff26;color:#fff;font-size:13px;font-weight:500}
+.sync{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:34px;padding:0 12px;border-radius:17px;background:#ffffff26;color:#fff;font-size:13px;font-weight:500}
 .sync i{width:9px;height:9px;border-radius:50%;background:#ffffff88;display:inline-block}
 .qr{display:flex;justify-content:center;background:#fff;padding:14px;border-radius:12px}.qr img,.qr canvas{max-width:100%;height:auto}
 textarea{font:14px/1.4 ui-monospace,Consolas,monospace;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:10px}
 #toast.show{display:flex}#tMsg{flex:1}#toast button{flex:none;background:transparent;color:inherit;text-decoration:underline;min-height:36px}
 .spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--ice);border-radius:50%;animation:r .8s linear infinite;display:inline-block;vertical-align:middle}
 @keyframes r{to{transform:rotate(1turn)}}
-@media(max-width:420px){header h1{font-size:34px}}
+
 </style>
 </head>
 <body>
 <header>
- <div class="top"><h1>Kühltruhe</h1><div class="sum"><b id="sumN">0</b>Packungen<br><button id="syncBtn" class="sync"><i></i>Nur dieses Handy</button></div></div>
+ <div class="top"><div><h1>Kettis-Kühltruhe</h1><button id="syncBtn" class="sync"><i></i>Nur dieses Handy</button></div><div class="sum"><b id="sumN">0</b>Packungen</div></div>
  <div class="scanbar">
   <div class="mode" role="group" aria-label="Scan-Modus">
    <button id="mIn" aria-pressed="true">＋ Einlagern</button>
@@ -408,7 +408,7 @@ function backupDialog(){
   </div><div class="acts"><button id="cx">Schließen</button></div>`);
  $('cx').onclick=close;
  $('exp').onclick=async()=>{const name='kuehltruhe-'+isoToday()+'.json',blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
-  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Kühltruhe-Sicherung'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Kettis-Kühltruhe – Sicherung'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
  $('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw 0;const before=snap();S=d;close();commit(`${d.items.length} Artikel geladen`,before)}catch(_){toast('Datei ist keine gültige Sicherung')}};
 }
@@ -500,7 +500,7 @@ function syncDialog(){
    .catch(()=>{$('qr').textContent='QR-Code braucht Internet – bitte Link teilen.'});
   $('invLink').onfocus=e=>e.target.select();
   $('shareInv').onclick=async()=>{
-   try{if(navigator.share){await navigator.share({title:'Kühltruhe',text:'Einladung zu unserer Kühltruhe',url:link});return}}catch(e){if(e.name==='AbortError')return}
+   try{if(navigator.share){await navigator.share({title:'Kettis-Kühltruhe',text:'Einladung zu Kettis-Kühltruhe',url:link});return}}catch(e){if(e.name==='AbortError')return}
    try{await navigator.clipboard.writeText(link);toast('Link kopiert')}catch(e){$('invLink').focus()}};
   $('leave').onclick=()=>{if(unsub)unsub();unsub=null;col=null;SY=null;mirror={};try{localStorage.removeItem(SKEY)}catch(e){}storeLocal();setSync('lokal');close();toast('Synchronisierung beendet – der Bestand bleibt auf diesem Handy')};
   $('cx').onclick=close;return;
