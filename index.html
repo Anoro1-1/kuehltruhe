@@ -146,7 +146,7 @@ const CAT=Object.fromEntries(CATS.map(c=>[c.k,c]));
 // Erkennungswörter je Kategorie: [Kategorie, Wörter im Namen, Open-Food-Facts-Kategorien]
 const RULES=[
  ['pizza',/pizza|flammkuchen|calzone/i,/pizza/],
- ['pommes',/pommes|fritten|fries|kroketten|r(ö|oe)sti|wedges|kartoffelpuffer|reibekuchen|kartoffeltaschen|hash brown|backofen-?frites/i,/fries|french-fries|croquettes|hash-brown/],
+ ['pommes',/pommes|fritten|fries|frites|curly|curlys|potato|rustic chips|kroketten|r(ö|oe)sti|wedges|kartoffelpuffer|reibekuchen|kartoffeltaschen|hash brown|backofen-?frites/i,/fries|french-fries|croquettes|hash-brown/],
  ['torten',/torte|kuchen|cake|strudel|tarte|eisbombe|windbeutel|sahneschnitte|muffin|tiramisu|schwarzw(ä|ae)lder/i,/cakes|pies-and-tarts|pastries|frozen-desserts/],
  ['fisch',/fisch|lachs|kabeljau|seelachs|forelle|thunfisch|garnele|scampi|shrimp|dorsch|hering|makrele|zander|pangasius|tintenfisch|calamar|muschel|alaska|meeresfr|schlemmerfilet|rotbarsch|scholle|seehecht|tilapia|krabben|hummer|lengfisch|viktoriabarsch/i,/fish|seafood|crustacean|shellfish/],
  ['lamm',/lamm|hammel|mutton|lamb/i,/lamb|mutton/],
@@ -301,7 +301,7 @@ function newDialog(code,info){
  sheet(`<h2>${rest?'Rest vom Kochen':'Neuer Artikel'}</h2><div class="f">
   ${info?.found?`<div class="prod">${info.img?`<img src="${esc(info.img)}" alt="">`:''}<p class="hint">Gefunden bei Open Food Facts – Name bei Bedarf kürzen.</p></div>`
    :info?.instore?'<p class="hint">Code vom Markt selbst (z. B. Fleischtheke, Preis steckt im Code) – steht in keiner Datenbank. Bitte einmal kurz benennen, danach erkennt die App den Artikel bei jedem Scan.</p>'
-   :code?`<p class="hint">${info?.offline?'Keine Internetverbindung.':'EAN '+esc(code)+' ist bei Open Food Facts nicht bekannt.'} Bitte kurz benennen, z. B. „Pizza Salami 750g Dr. Oetker“.</p>`:rest?'<p class="hint">Selbst gekochte Soße oder Rest einfrieren. MHD ist mit 3 Monaten ab heute vorbelegt – bei Bedarf ändern.</p>':'<p class="hint">Artikel ohne Barcode, z. B. vom Metzger oder selbst eingefroren.</p>'}
+   :code?`<p class="hint">${info?.offline?'Keine Internetverbindung.':'EAN '+esc(code)+' ist bei Open Food Facts nicht bekannt.'} Bitte kurz benennen, z. B. „Pizza Salami 750g Dr. Oetker“.</p>`:rest?'<p class="hint">Selbst gekochte Soße oder Rest einfrieren. MHD ist mit 3 Monaten ab heute vorbelegt – bei Bedarf ändern.</p>':'<p class="hint">Artikel ohne Barcode, z. B. vom Metzger oder selbst eingefroren.</p><button id="toList" style="width:100%">Mehrere Artikel auf einmal (Liste einfügen)</button>'}
   <div><label for="fName">Bezeichnung</label><input id="fName" value="${esc(name)}" placeholder="${rest?'Bolognese, Bratensoße, Gulaschsoße …':'Pizza Salami 750g Dr. Oetker'}"></div>
   <div><label for="fCat">Kategorie</label>${catSelect(cat)}<p class="hint why" id="catWhy"></p></div>
   ${packFields(cat,info?.grams,rest?plusMonths(3):'')}
@@ -312,6 +312,7 @@ function newDialog(code,info){
  $('fCat').onchange=()=>{touched=$('fCat').value!==g.k;unitRow();why()};
  $('fName').oninput=()=>{if(touched||rest)return;g=guess($('fName').value,tags,brand);$('fCat').value=g.k||'';unitRow();why()};
  $('cx').onclick=close;
+ if($('toList'))$('toList').onclick=()=>listDialog();
  $('ok').onclick=()=>{
   const n=$('fName').value.trim(),c=$('fCat').value;
   if(!n){$('fName').focus();return}if(!c){$('fCat').focus();return}
@@ -320,6 +321,50 @@ function newDialog(code,info){
   const it={id:uid(),code:code||'',name:n,cat:c,packs:[]};if(brand)it.brand=brand;
   addPacks(it,Math.max(1,+$('fN').value||1),$('fM').value,CAT[c].w?$('fW').value:'');
   S.items.push(it);close();tab=c;history.replaceState(null,'','#'+c);commit(`${it.name} eingelagert`,before);
+ };
+}
+/* ---------- Liste einfügen (z. B. abgeschriebene Truhen-Liste) ---------- */
+function parseList(txt){
+ const out=[];
+ for(let l of txt.split(/\r?\n/)){
+  l=l.trim().replace(/^[-•*·]\s*/,'');if(!l)continue;
+  let n=1,mhd='',m=l.match(/^(\d+)\s*(?:x|×|stk\.?|stück)?\s+(.+)$/i);if(m){n=Math.min(99,+m[1]||1);l=m[2]}
+  if((m=l.match(/\s+(?:mhd\s*)?(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/i))){const y=m[3].length===2?'20'+m[3]:m[3];mhd=y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');l=l.slice(0,m.index)}
+  else if((m=l.match(/\s+(?:mhd\s*)?(\d{1,2})[./](\d{2}|\d{4})$/i))){const y=+(m[2].length===2?'20'+m[2]:m[2]),mo=+m[1];if(mo>=1&&mo<=12){const d=new Date(y,mo,0).getDate();mhd=y+'-'+String(mo).padStart(2,'0')+'-'+d;l=l.slice(0,m.index)}}
+  l=l.trim();if(l)out.push({n,name:l,mhd});
+ }
+ return out;
+}
+function listDialog(txt){
+ sheet(`<h2>Liste einfügen</h2><div class="f"><p class="hint">Eine Zeile pro Artikel: Anzahl, Name und – wenn bekannt – MHD am Ende (z. B. 03/2027 oder 15.03.2027).</p>
+  <textarea id="lTxt" rows="9" style="width:100%;font:inherit;padding:10px;border-radius:10px" placeholder="2 Rustic Chips&#10;1 Gulasch 03/2027&#10;3 Hähnchenschenkel 15.02.2027">${esc(txt||'')}</textarea></div>
+  <div class="acts"><button id="cx">Abbrechen</button><button class="pri" id="ok">Weiter</button></div>`);
+ $('cx').onclick=close;
+ $('ok').onclick=()=>{const rows=parseList($('lTxt').value);if(!rows.length){$('lTxt').focus();return}listCheck(rows,$('lTxt').value)};
+}
+function listCheck(rows,txt){
+ const def=CAT[tab]?tab:'';
+ rows.forEach(r=>{r.g=guess(r.name,[],'');r.cat=r.g.k||def});
+ const total=rows.reduce((a,r)=>a+r.n,0);
+ sheet(`<h2>Prüfen</h2><div class="f"><p class="hint">${rows.length} Artikel, ${total} Packungen. Kategorie bei Bedarf ändern.</p>
+  <div class="list">${rows.map((r,i)=>`<div class="item" style="--c:var(--line)"><div class="row"><div class="name">${r.n}× ${esc(r.name)}<div class="meta"><span>${r.mhd?'MHD '+fmtD(r.mhd):'ohne MHD'}</span>${r.g.k?'':'<span class="warn">nicht erkannt</span>'}</div></div></div>
+   <select data-i="${i}" class="lCat" style="width:100%;margin-top:6px">${catSelect(r.cat).replace(/^<select id="fCat">|<\/select>$/g,'')}</select></div>`).join('')}</div></div>
+  <div class="acts"><button id="bk">Zurück</button><button class="pri" id="ok">Alle einlagern</button></div>`);
+ $('bk').onclick=()=>listDialog(txt);
+ $('shp').querySelectorAll('.lCat').forEach(sel=>sel.onchange=()=>{rows[+sel.dataset.i].cat=sel.value;sel.style.outline=''});
+ $('ok').onclick=()=>{
+  const miss=[...$('shp').querySelectorAll('.lCat')].filter(sel=>!sel.value);
+  if(miss.length){miss.forEach(sel=>sel.style.outline='2px solid var(--red)');miss[0].focus();return}
+  const before=snap();
+  for(const r of rows){
+   if(r.cat!==r.g.k)learnFrom(r.name,'',r.cat);
+   const nn=normName(r.name);
+   let it=S.items.find(i=>i.cat===r.cat&&normName(i.name)===nn);
+   if(!it){it={id:uid(),code:'',name:r.name,cat:r.cat,packs:[]};S.items.push(it)}
+   addPacks(it,r.n,r.mhd,'');
+  }
+  close();if(!CAT[tab]||!rows.some(r=>r.cat===tab)){tab=rows[0].cat;history.replaceState(null,'','#'+tab)}
+  commit(`${total} Packungen aus der Liste eingelagert`,before);
  };
 }
 function plusDialog(it){
