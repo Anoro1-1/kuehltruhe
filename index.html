@@ -256,7 +256,7 @@ function render(){
  const q=$('q').value.trim().toLowerCase();
  const hit=i=>!q||i.name.toLowerCase().includes(q);
  const c=CAT[tab];
- const rows=live.filter(i=>i.cat===tab&&hit(i)).sort((a,b)=>byMhd(a.packs.slice().sort(byMhd)[0],b.packs.slice().sort(byMhd)[0]));
+ const rows=live.filter(i=>i.cat===tab&&hit(i)).sort((a,b)=>a.name.localeCompare(b.name,'de',{sensitivity:'base'}));
  const np=rows.reduce((a,i)=>a+i.packs.length,0),wt=rows.reduce((a,i)=>a+i.packs.reduce((x,p)=>x+(+p.w||0),0),0),due=rows.reduce((a,i)=>a+i.packs.filter(p=>p.mhd&&days(p.mhd)<=30).length,0);
  const head=rows.length?`<p class="tsum"><b>${rows.length}</b> Artikel · <b>${np}</b> ${np===1?'Packung':'Packungen'}${c.w&&wt?` · <b>${fmtW(wt,c.w)}</b>`:''}${due?` · <span class="warn">${due} bald fällig</span>`:''}</p>`:'';
  $('view').innerHTML=head+(tab==='sossen'?'<button class="pri" data-a="rest" style="width:100%;margin-bottom:12px">＋ Rest vom Kochen eintragen</button>':'')+(rows.length?`<div class="list">${rows.map(i=>card(i,c)).join('')}</div>`:emptyBox(c.n));
