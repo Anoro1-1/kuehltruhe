@@ -540,7 +540,7 @@ function syncDialog(){
  if(SY){
   const link=inviteLink();
   sheet(`<h2>Synchronisierung</h2><div class="f">
-   <p class="hint">Status: <b>${esc(ST[syncSt][0])}</b>${lastErr?'<br>'+esc(lastErr):''}</p>
+   <p class="hint">Status: <b>${esc(ST[syncSt][0])}</b>${lastErr?'<br>'+esc(lastErr):''}<br>Haushalt-Nr.: <b>${esc(SY.h.slice(0,4).toUpperCase())}</b> · ${S.items.filter(i=>i.packs.length).length} Artikel</p>
    <p class="hint">Weiteres Handy verbinden: dort die App öffnen, oben auf „Nur dieses Handy“ tippen, „QR-Code scannen“ wählen und diesen Code abfotografieren.</p>
    <div class="qr" id="qr"></div>
    <button id="shareInv">Einladung als Link teilen</button>
