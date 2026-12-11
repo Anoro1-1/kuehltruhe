@@ -152,8 +152,8 @@ const RULES=[
  ['gebaeck',/geb(ä|ae)ck|croissant|br(ö|oe)tchen|semmel|baguette|brezel|brezn|laugen|zimtschnecke|schnecken|churros|germkn(ö|oe)del|dampfnudel|kaiserschmarrn|teigling|hefezopf|bougatsa|plunder|berliner|krapfen|donut|waffel|blätterteig/i,/breads|viennoiseries|pastries-and-breads/],
  ['lamm',/lamm|hammel|mutton|lamb/i,/lamb|mutton/],
  ['gefluegel',/h(ä|ae)hnchen|huhn|h(ü|ue)hner|chicken|pute|truthahn|ente\b|entenbrust|gans|geflügel|nugget|wings|poulet|hendl|broiler/i,/poultr|chicken|turkey|duck|goose/],
- ['rind',/rind|beef|steak|burger|kalb|gulasch|roastbeef|h(ü|ue)fte|roulade|tafelspitz|entrec(o|ô)te|ochsen|wagyu|bison/i,/beef|veal/],
- ['schwein',/schwein|kotelett|schnitzel|nacken|speck|bacon|schinken|bratwurst|wurst|kass(e)?ler|haxe|leberk(ä|ae)se|spareribs|rippchen|mett|gyros|cevapcici|hackfleisch gemischt|gemischtes hack|krustenbraten/i,/pork|sausage|ham\b|hams/],
+ ['rind',/suppenfleisch|beinscheibe|rind|beef|steak|burger|kalb|gulasch|roastbeef|h(ü|ue)fte|roulade|tafelspitz|entrec(o|ô)te|ochsen|wagyu|bison/i,/beef|veal/],
+ ['schwein',/schwein|schwenker|bauchfleisch|kotelett|schnitzel|nacken|speck|bacon|schinken|bratwurst|wurst|kass(e)?ler|haxe|leberk(ä|ae)se|spareribs|rippchen|mett|gyros|cevapcici|hackfleisch gemischt|gemischtes hack|krustenbraten/i,/pork|sausage|ham\b|hams/],
  ['gemuese',/gem(ü|ue)se|erbse|bohne|spinat|brokkoli|broccoli|m(ö|oe)hre|karotte|blumenkohl|rosenkohl|mais|paprika|kr(ä|ae)uter|kartoffel|beere|frucht|fr(ü|ue)chte|obst|zwiebel|gr(ü|ue)nkohl|rotkohl|kohl|champignon|pilz|zucchini|aubergine|edamame|kaiserschoten|wok/i,/vegetable|legume|potato|fruit|berries|mushroom|herbs/],
  ['sossen',/so(ß|ss)e|sauce|fond|pesto|bratensaft|\bjus\b|bolognese|hollandaise|bechamel|ragout|ragù|suppe|br(ü|ue)he|eintopf|chili con carne|curry/i,/sauces|gravies|soups|broths/]];
 const SAUCE_END=/(so(ß|ss)e|sauce|fond|pesto|jus|bolognese|hollandaise|suppe|br(ü|ue)he|eintopf)$/i;
@@ -332,12 +332,14 @@ function parseList(txt){
   let n=1,mhd='',m=l.match(/^(\d+)\s*(?:x|×|stk\.?|stück)?\s+(.+)$/i);if(m){n=Math.min(99,+m[1]||1);l=m[2]}
   if((m=l.match(/\s+(?:mhd\s*)?(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/i))){const y=m[3].length===2?'20'+m[3]:m[3];mhd=y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');l=l.slice(0,m.index)}
   else if((m=l.match(/\s+(?:mhd\s*)?(\d{1,2})[./](\d{2}|\d{4})$/i))){const y=+(m[2].length===2?'20'+m[2]:m[2]),mo=+m[1];if(mo>=1&&mo<=12){const d=new Date(y,mo,0).getDate();mhd=y+'-'+String(mo).padStart(2,'0')+'-'+d;l=l.slice(0,m.index)}}
-  l=l.trim();if(l)out.push({n,name:l,mhd});
+  let w='';l=l.trim();
+  if((m=l.match(/\s+(\d+(?:[.,]\d+)?)\s*(kg|g|gr)\.?$/i))){w=Math.round(parseFloat(m[1].replace(',','.'))*(m[2].toLowerCase()==='kg'?1000:1));l=l.slice(0,m.index).trim()}
+  if(l)out.push({n,name:l,mhd,w});
  }
  return out;
 }
 function listDialog(txt){
- sheet(`<h2>Liste einfügen</h2><div class="f"><p class="hint">Eine Zeile pro Artikel: Anzahl, Name und – wenn bekannt – MHD am Ende (z. B. 03/2027 oder 15.03.2027).</p>
+ sheet(`<h2>Liste einfügen</h2><div class="f"><p class="hint">Eine Zeile pro Artikel: Anzahl, Name und – wenn bekannt – Gewicht oder MHD am Ende (z. B. 500g, 1kg, 03/2027).</p>
   <textarea id="lTxt" rows="9" style="width:100%;font:inherit;padding:10px;border-radius:10px" placeholder="2 Rustic Chips&#10;1 Gulasch 03/2027&#10;3 Hähnchenschenkel 15.02.2027">${esc(txt||'')}</textarea></div>
   <div class="acts"><button id="cx">Abbrechen</button><button class="pri" id="ok">Weiter</button></div>`);
  $('cx').onclick=close;
@@ -348,7 +350,7 @@ function listCheck(rows,txt){
  rows.forEach(r=>{r.g=guess(r.name,[],'');r.cat=r.g.k||def});
  const total=rows.reduce((a,r)=>a+r.n,0);
  sheet(`<h2>Prüfen</h2><div class="f"><p class="hint">${rows.length} Artikel, ${total} Packungen. Kategorie bei Bedarf ändern.</p>
-  <div class="list">${rows.map((r,i)=>`<div class="item" style="--c:var(--line)"><div class="row"><div class="name">${r.n}× ${esc(r.name)}<div class="meta"><span>${r.mhd?'MHD '+fmtD(r.mhd):'ohne MHD'}</span>${r.g.k?'':'<span class="warn">nicht erkannt</span>'}</div></div></div>
+  <div class="list">${rows.map((r,i)=>`<div class="item" style="--c:var(--line)"><div class="row"><div class="name">${r.n}× ${esc(r.name)}<div class="meta"><span>${r.mhd?'MHD '+fmtD(r.mhd):'ohne MHD'}</span>${r.w?`<span>${r.w} g</span>`:''}${r.g.k?'':'<span class="warn">nicht erkannt</span>'}</div></div></div>
    <select data-i="${i}" class="lCat" style="width:100%;margin-top:6px">${catSelect(r.cat).replace(/^<select id="fCat">|<\/select>$/g,'')}</select></div>`).join('')}</div></div>
   <div class="acts"><button id="bk">Zurück</button><button class="pri" id="ok">Alle einlagern</button></div>`);
  $('bk').onclick=()=>listDialog(txt);
@@ -362,7 +364,7 @@ function listCheck(rows,txt){
    const nn=normName(r.name);
    let it=S.items.find(i=>i.cat===r.cat&&normName(i.name)===nn);
    if(!it){it={id:uid(),code:'',name:r.name,cat:r.cat,packs:[]};S.items.push(it)}
-   addPacks(it,r.n,r.mhd,'');
+   addPacks(it,r.n,r.mhd,CAT[r.cat].w&&r.w?r.w:'');
   }
   close();if(!CAT[tab]||!rows.some(r=>r.cat===tab)){tab=rows[0].cat;history.replaceState(null,'','#'+tab)}
   commit(`${total} Packungen aus der Liste eingelagert`,before);
