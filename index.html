@@ -298,6 +298,7 @@ function newDialog(code,info){
  const cat=g.k;let touched=false;
  sheet(`<h2>${rest?'Rest vom Kochen':'Neuer Artikel'}</h2><div class="f">
   ${info?.found?`<div class="prod">${info.img?`<img src="${esc(info.img)}" alt="">`:''}<p class="hint">Gefunden bei Open Food Facts – Name bei Bedarf kürzen.</p></div>`
+   :info?.instore?'<p class="hint">Code vom Markt selbst (z. B. Fleischtheke, Preis steckt im Code) – steht in keiner Datenbank. Bitte einmal kurz benennen, danach erkennt die App den Artikel bei jedem Scan.</p>'
    :code?`<p class="hint">${info?.offline?'Keine Internetverbindung.':'EAN '+esc(code)+' ist bei Open Food Facts nicht bekannt.'} Bitte kurz benennen, z. B. „Pizza Salami 750g Dr. Oetker“.</p>`:rest?'<p class="hint">Selbst gekochte Soße oder Rest einfrieren. MHD ist mit 3 Monaten ab heute vorbelegt – bei Bedarf ändern.</p>':'<p class="hint">Artikel ohne Barcode, z. B. vom Metzger oder selbst eingefroren.</p>'}
   <div><label for="fName">Bezeichnung</label><input id="fName" value="${esc(name)}" placeholder="${rest?'Bolognese, Bratensoße, Gulaschsoße …':'Pizza Salami 750g Dr. Oetker'}"></div>
   <div><label for="fCat">Kategorie</label>${catSelect(cat)}<p class="hint why" id="catWhy"></p></div>
@@ -382,9 +383,12 @@ async function found(code){
  stopCam();handleCode(code);
 }
 async function handleCode(code){
+ // Markt-eigene Codes (20-29…): Preis/Gewicht steckt im Code, Artikel = erste 7 Stellen
+ const inst=/^2\d{12}$/.test(code);if(inst)code=code.slice(0,7);
  const it=S.items.find(i=>i.code===code);
  if(mode==='out'){if(it)takeOut(it);else toast(`EAN ${code} ist nicht in der Truhe`);return}
  if(it){plusDialog(it);return}
+ if(inst){newDialog(code,{instore:true});return}
  sheet(`<h2>Suche im Internet …</h2><p class="hint"><span class="spin"></span> EAN ${esc(code)} bei Open Food Facts</p>`);
  const info=await lookup(code);newDialog(code,info);
 }
