@@ -66,6 +66,7 @@ main{max-width:900px;margin:auto;padding:14px max(4vw,16px)}
 .pack.nw{grid-template-columns:minmax(0,1fr) 44px}
 .pack input{padding:0 8px}.pack label,.f label{font-size:13px;color:var(--mute);display:block}
 .del{width:44px;padding:0;background:transparent;color:var(--red);font-size:20px}
+.catgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.catgrid button{min-height:48px;border-left:6px solid var(--c);text-align:left;padding-left:12px}.catgrid button:disabled{opacity:.4}
 .edit{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .edit button{min-height:38px;font-size:14px;background:transparent;border:1px solid var(--line)}
 .empty{text-align:center;color:var(--mute);padding:40px 10px}
@@ -138,9 +139,9 @@ textarea{font:14px/1.4 ui-monospace,Consolas,monospace;width:100%;border:1px sol
 {
 const CATS=[
  {k:'fisch',n:'Fisch',c:'#2a8fc4',w:'g'},{k:'gefluegel',n:'Geflügel',c:'#d9a521',w:'g'},{k:'schwein',n:'Schwein',c:'#e07a8a',w:'g'},
- {k:'rind',n:'Rind',c:'#a3352a',w:'g'},{k:'pizza',n:'Pizza',c:'#e2562b'},{k:'gemuese',n:'Gemüse',c:'#3e9b4f'},
+ {k:'rind',n:'Rind',c:'#a3352a',w:'g'},{k:'pizza',n:'Pizza&Co',c:'#e2562b'},{k:'gemuese',n:'Gemüse',c:'#3e9b4f'},
  {k:'torten',n:'Torten',c:'#a46bc4'},{k:'sossen',n:'Soßen',c:'#b8742d',w:'ml'},
- {k:'pommes',n:'Pommes',c:'#c9a000'},{k:'sonstiges',n:'Sonstiges',c:'#7a8794'}].sort((a,b)=>a.n.localeCompare(b.n,'de'));
+ {k:'pommes',n:'Pommes&Co',c:'#c9a000'},{k:'lamm',n:'Lamm',c:'#8a6d5a',w:'g'},{k:'sonstiges',n:'Sonstiges',c:'#7a8794'}].sort((a,b)=>a.n.localeCompare(b.n,'de'));
 const CAT=Object.fromEntries(CATS.map(c=>[c.k,c]));
 // Erkennungswörter je Kategorie: [Kategorie, Wörter im Namen, Open-Food-Facts-Kategorien]
 const RULES=[
@@ -148,6 +149,7 @@ const RULES=[
  ['pommes',/pommes|fritten|fries|kroketten|r(ö|oe)sti|wedges|kartoffelpuffer|reibekuchen|kartoffeltaschen|hash brown|backofen-?frites/i,/fries|french-fries|croquettes|hash-brown/],
  ['torten',/torte|kuchen|cake|strudel|tarte|eisbombe|windbeutel|sahneschnitte|muffin|tiramisu|schwarzw(ä|ae)lder/i,/cakes|pies-and-tarts|pastries|frozen-desserts/],
  ['fisch',/fisch|lachs|kabeljau|seelachs|forelle|thunfisch|garnele|scampi|shrimp|dorsch|hering|makrele|zander|pangasius|tintenfisch|calamar|muschel|alaska|meeresfr|schlemmerfilet|rotbarsch|scholle|seehecht|tilapia|krabben|hummer|lengfisch|viktoriabarsch/i,/fish|seafood|crustacean|shellfish/],
+ ['lamm',/lamm|hammel|mutton|lamb/i,/lamb|mutton/],
  ['gefluegel',/h(ä|ae)hnchen|huhn|h(ü|ue)hner|chicken|pute|truthahn|ente\b|entenbrust|gans|geflügel|nugget|wings|poulet|hendl|broiler/i,/poultr|chicken|turkey|duck|goose/],
  ['rind',/rind|beef|steak|burger|kalb|gulasch|roastbeef|h(ü|ue)fte|roulade|tafelspitz|entrec(o|ô)te|ochsen|wagyu|bison/i,/beef|veal/],
  ['schwein',/schwein|kotelett|schnitzel|nacken|speck|bacon|schinken|bratwurst|wurst|kass(e)?ler|haxe|leberk(ä|ae)se|spareribs|rippchen|mett|gyros|cevapcici|hackfleisch gemischt|gemischtes hack|krustenbraten/i,/pork|sausage|ham\b|hams/],
@@ -249,7 +251,7 @@ function render(){
  $('sumN').textContent=live.reduce((a,i)=>a+i.packs.length,0);
  const cnt=k=>live.filter(i=>i.cat===k).reduce((a,i)=>a+i.packs.length,0);
  $('tabs').innerHTML=[...CATS.map(c=>({k:c.k,n:c.n,s:cnt(c.k)}))].sort((a,b)=>a.n.localeCompare(b.n,'de'))
-  .map(c=>`<button role="tab" data-t="${c.k}" aria-selected="${tab===c.k}">${c.n}<small>${c.s}</small></button>`).join('');
+  .map(c=>`<button role="tab" data-t="${c.k}" aria-selected="${tab===c.k}">${esc(c.n)}<small>${c.s}</small></button>`).join('');
  const q=$('q').value.trim().toLowerCase();
  const hit=i=>!q||i.name.toLowerCase().includes(q);
  const c=CAT[tab];
@@ -269,7 +271,7 @@ function card(i,c){
  return `<div class="item" style="--c:${c.c}">
   <div class="row"><div class="name">${esc(i.name)}
    <div class="meta">${mhdGroups(ps)}
-   ${c.w&&wsum?`<span>${fmtW(wsum,c.w)} gesamt</span>`:''}<a href="#" data-a="tog" data-id="${i.id}">${open?'zuklappen':'Details'}</a></div></div>
+   ${c.w&&wsum?`<span>${fmtW(wsum,c.w)} gesamt</span>`:''}<a href="#" data-a="tog" data-id="${i.id}">${open?'zuklappen':'Details'}</a><a href="#" data-a="move" data-id="${i.id}">verschieben</a></div></div>
    <button class="pm minus" data-a="minus" data-id="${i.id}" aria-label="Eine entnehmen">−</button>
    <span class="cnt">${ps.length}</span>
    <button class="pm" data-a="plus" data-id="${i.id}" aria-label="Eine einlagern">+</button></div>
@@ -287,7 +289,7 @@ let openId=null;
 function sheet(html){$('shp').innerHTML=html;$('sh').classList.add('open');const f=$('shp').querySelector('input,select');if(f&&!matchMedia('(pointer:coarse)').matches)f.focus()}
 function close(){$('sh').classList.remove('open')}
 $('sh').addEventListener('click',e=>{if(e.target.id==='sh')close()});
-function catSelect(v){return `<select id="fCat"><option value="">Bitte wählen</option>${CATS.map(c=>`<option value="${c.k}"${c.k===v?' selected':''}>${c.n}</option>`).join('')}</select>`}
+function catSelect(v){return `<select id="fCat"><option value="">Bitte wählen</option>${CATS.map(c=>`<option value="${c.k}"${c.k===v?' selected':''}>${esc(c.n)}</option>`).join('')}</select>`}
 function packFields(cat,grams,mhd){return `<div class="two"><div><label for="fN">${cat==='sossen'?'Behälter':'Anzahl'}</label><input id="fN" type="number" inputmode="numeric" min="1" value="1"></div>
  <div><label for="fM">MHD</label><input id="fM" type="date" value="${esc(mhd||'')}"></div></div>
  <div id="wRow" ${CAT[cat]?.w?'':'hidden'}><label for="fW" id="wLbl">${CAT[cat]?.w==='ml'?'Menge je Behälter (ml)':'Gewicht je Packung (g)'}</label><input id="fW" type="number" inputmode="numeric" min="0" value="${esc(grams||'')}"></div>`}
@@ -334,6 +336,13 @@ function editDialog(it){
  $('cx').onclick=close;
  $('dl').onclick=()=>{const before=snap();S.items=S.items.filter(x=>x!==it);close();commit(`${it.name} gelöscht`,before)};
  $('ok').onclick=()=>{const n=$('fName').value.trim(),c=$('fCat').value;if(!n||!c)return;const before=snap();if(c!==it.cat)learnFrom(n,it.brand,c);it.name=n;it.cat=c;close();commit('Gespeichert',before)};
+}
+function moveDialog(it){
+ sheet(`<h2>Verschieben</h2><div class="f"><p class="name" style="margin:0">${esc(it.name)}</p><p class="hint">Wohin gehört der Artikel?</p>
+  <div class="catgrid">${CATS.map(c=>`<button data-k="${c.k}" style="--c:${c.c}"${c.k===it.cat?' disabled':''}>${esc(c.n)}</button>`).join('')}</div></div>
+  <div class="acts"><button id="cx">Abbrechen</button></div>`);
+ $('cx').onclick=close;
+ $('shp').querySelectorAll('.catgrid button').forEach(b=>b.onclick=()=>{const c=b.dataset.k,before=snap();learnFrom(it.name,it.brand,c);it.cat=c;close();commit(`${it.name} → ${CAT[c].n} verschoben`,before)});
 }
 function takeOut(it){
  if(!it.packs.length){toast(`${it.name} ist nicht mehr im Bestand`);return}
@@ -543,6 +552,7 @@ $('view').addEventListener('click',e=>{
  else if(a==='minus')takeOut(it);
  else if(a==='tog'){openId=openId===it.id?null:it.id;render()}
  else if(a==='editItem')editDialog(it);
+ else if(a==='move')moveDialog(it);
  else if(a==='forget'){const before=snap();S.items=S.items.filter(x=>x!==it);commit(`${it.name} gelöscht`,before)}
  else if(a==='delpack'||a==='takepack'){const before=snap();it.packs=it.packs.filter(p=>p.id!==b.dataset.pk);commit(`−1 ${it.name} · noch ${it.packs.length}`,before)}
 });
