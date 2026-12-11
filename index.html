@@ -141,7 +141,7 @@ const CATS=[
  {k:'fisch',n:'Fisch',c:'#2a8fc4',w:'g'},{k:'gefluegel',n:'Geflügel',c:'#d9a521',w:'g'},{k:'schwein',n:'Schwein',c:'#e07a8a',w:'g'},
  {k:'rind',n:'Rind',c:'#a3352a',w:'g'},{k:'pizza',n:'Pizza&Co',c:'#e2562b'},{k:'gemuese',n:'Gemüse',c:'#3e9b4f'},
  {k:'torten',n:'Torten',c:'#a46bc4'},{k:'sossen',n:'Soßen',c:'#b8742d',w:'ml'},
- {k:'pommes',n:'Pommes&Co',c:'#c9a000'},{k:'lamm',n:'Lamm',c:'#8a6d5a',w:'g'},{k:'sonstiges',n:'Sonstiges',c:'#7a8794'}].sort((a,b)=>a.n.localeCompare(b.n,'de'));
+ {k:'pommes',n:'Pommes&Co',c:'#c9a000'},{k:'lamm',n:'Lamm',c:'#8a6d5a',w:'g'},{k:'gebaeck',n:'Gebäck',c:'#c98b3c'},{k:'sonstiges',n:'Sonstiges',c:'#7a8794'}].sort((a,b)=>a.n.localeCompare(b.n,'de'));
 const CAT=Object.fromEntries(CATS.map(c=>[c.k,c]));
 // Erkennungswörter je Kategorie: [Kategorie, Wörter im Namen, Open-Food-Facts-Kategorien]
 const RULES=[
@@ -149,6 +149,7 @@ const RULES=[
  ['pommes',/pommes|fritten|fries|frites|curly|curlys|potato|rustic chips|kroketten|r(ö|oe)sti|wedges|kartoffelpuffer|reibekuchen|kartoffeltaschen|hash brown|backofen-?frites/i,/fries|french-fries|croquettes|hash-brown/],
  ['torten',/torte|kuchen|cake|strudel|tarte|eisbombe|windbeutel|sahneschnitte|muffin|tiramisu|schwarzw(ä|ae)lder/i,/cakes|pies-and-tarts|pastries|frozen-desserts/],
  ['fisch',/fisch|lachs|kabeljau|seelachs|forelle|thunfisch|garnele|scampi|shrimp|dorsch|hering|makrele|zander|pangasius|tintenfisch|calamar|muschel|alaska|meeresfr|schlemmerfilet|rotbarsch|scholle|seehecht|tilapia|krabben|hummer|lengfisch|viktoriabarsch/i,/fish|seafood|crustacean|shellfish/],
+ ['gebaeck',/geb(ä|ae)ck|croissant|br(ö|oe)tchen|semmel|baguette|brezel|brezn|laugen|zimtschnecke|schnecken|churros|germkn(ö|oe)del|dampfnudel|kaiserschmarrn|teigling|hefezopf|bougatsa|plunder|berliner|krapfen|donut|waffel|blätterteig/i,/breads|viennoiseries|pastries-and-breads/],
  ['lamm',/lamm|hammel|mutton|lamb/i,/lamb|mutton/],
  ['gefluegel',/h(ä|ae)hnchen|huhn|h(ü|ue)hner|chicken|pute|truthahn|ente\b|entenbrust|gans|geflügel|nugget|wings|poulet|hendl|broiler/i,/poultr|chicken|turkey|duck|goose/],
  ['rind',/rind|beef|steak|burger|kalb|gulasch|roastbeef|h(ü|ue)fte|roulade|tafelspitz|entrec(o|ô)te|ochsen|wagyu|bison/i,/beef|veal/],
