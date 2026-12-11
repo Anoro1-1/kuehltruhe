@@ -564,7 +564,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('cam').c
 function checkJoin(){const m=location.hash.match(/join=([\w-]+)/);if(m){history.replaceState(null,'','#'+tab);joinFromText(m[1]);return true}}
 window.addEventListener('hashchange',()=>{if(checkJoin())return;const h=location.hash.slice(1);if(CAT[h]){tab=h;render()}});
 render();checkJoin();startSync();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Updates: beim Start und bei jeder Rueckkehr in die App nachsehen; neue Version sofort laden
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+ const had=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})});
+ }).catch(()=>{});
+}
 }
 </script>
 </body>
